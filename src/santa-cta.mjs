@@ -99,7 +99,12 @@ function sheen(wrap) {
 function bubble(wrap, text, x, y, align = 'center') {
   const b = add(wrap, `santa-bubble santa-bubble-${align}`, '', { left: `${x}px`, top: `${y}px` });
   b.textContent = text;
-  const shift = align === 'center' ? '-50%' : align === 'left' ? '-12%' : '-88%';
+  const anchor = align === 'center' ? 50 : align === 'left' ? 12 : 88;
+  const shift = `-${anchor}%`;
+  const width = b.offsetWidth;
+  const left = wrap.getBoundingClientRect().left + x - width * anchor / 100;
+  const maxLeft = document.documentElement.clientWidth - width - 12;
+  b.style.left = `${x + Math.max(12, Math.min(left, maxLeft)) - left}px`;
   go(b, [{ transform: `translate(${shift},-100%) translateY(8px) scale(.6)`, opacity: 0 }, { transform: `translate(${shift},-100%) scale(1)`, opacity: 1 }], { duration: 360, easing: back });
   return () => go(b, [{ transform: `translate(${shift},-100%) scale(1)`, opacity: 1 }, { transform: `translate(${shift},-100%) translateY(-6px) scale(.9)`, opacity: 0 }], { duration: 260 }).then(() => b.remove());
 }
@@ -139,7 +144,7 @@ const SCENES = {
     };
   },
 
-  /* Hero: the reindeer sleigh flies past and makes the button bounce in a puff of snow. */
+  /* Hero: the reindeer sleigh drops the button, which lands in a puff of snow. */
   sleigh(wrap, btn) {
     return async () => {
       const vw = document.documentElement.clientWidth;
@@ -153,6 +158,7 @@ const SCENES = {
       const endX = -sw - 30;
       const releaseX = w.left + w.width / 2 - sw * .76;
       const duration = Math.max(2200, Math.min(3200, (startX - endX) * 1.7));
+      wrap.classList.add('santa-armed-drop');
       const flight = scene.animate([
         { transform: `translate(${startX}px, 26px) rotate(-7deg)` },
         { transform: `translate(${(startX + endX) / 2}px, -6px) rotate(1deg)`, offset: .5 },
@@ -164,13 +170,18 @@ const SCENES = {
         trail(stage, b.x + b.w * .94, b.y + b.h * .74);
       }, 75);
       await wait(duration * Math.min(.9, Math.max(.1, (startX - releaseX) / (startX - endX))));
-      btn.animate([
-        { transform: 'none' },
-        { transform: 'translateY(3px) rotate(3deg) scale(1.04,.9)', offset: .16, easing: 'ease-out' },
-        { transform: 'translateY(-14px) rotate(-1.5deg)', offset: .44, easing: 'ease-in' },
-        { transform: 'translateY(0) scale(1.02,.96)', offset: .72, easing: 'ease-out' },
-        { transform: 'none' },
-      ], { duration: 620 });
+      wrap.classList.remove('santa-armed-drop');
+      if (!btn.matches(':focus')) {
+        btn.animate([
+          { transform: 'translateY(-130px) rotate(-10deg)', easing: fall },
+          { transform: 'translateY(0) rotate(3deg) scale(1.04,.9)', offset: .5, easing: 'ease-out' },
+          { transform: 'translateY(-18px) rotate(-1.5deg)', offset: .68, easing: 'ease-in' },
+          { transform: 'translateY(0) scale(1.02,.96)', offset: .82, easing: 'ease-out' },
+          { transform: 'translateY(-4px)', offset: .91, easing: 'ease-in' },
+          { transform: 'none' },
+        ], { duration: 1200 });
+      }
+      await wait(600);
       puff(wrap, w.width / 2, wrap.offsetHeight);
       sparks(wrap, w.width / 2, wrap.offsetHeight / 2, { count: 12, spread: w.width / 2, size: 12 });
       await flight.finished.catch(() => {});
@@ -212,8 +223,8 @@ const SCENES = {
       go(btn.querySelector('.arrow-icon'), [{ transform: 'scale(1)' }, { transform: 'scale(1.45) rotate(-12deg)' }, { transform: 'scale(1)' }], { duration: 520, easing: back, fill: 'none' });
       await santa.look(0);
       santa.laugh();
-      const close = bubble(wrap, 'Ho ho ho!', hb.cx + 30, hb.y - 4, 'left');
-      await wait(1300);
+      const close = bubble(wrap, 'A Tale Of Two Christmases', hb.cx + 30, hb.y - 4, 'left');
+      await wait(1700);
       close();
       await santa.hide();
     };
@@ -240,7 +251,7 @@ const SCENES = {
       ring(wrap, ib.cx, ib.cy, 42);
       sparks(wrap, ib.cx, ib.cy, { count: 10, spread: 38, size: 11 });
       sheen(wrap);
-      const close = bubble(wrap, say('Xong! Đặt vé thôi!', 'There! Book now!'), ib.cx, ib.y - 18, 'right');
+      const close = bubble(wrap, say('Chần chờ gì nữa ...', 'What are you waiting for ...'), ib.cx, ib.y - 18, 'right');
       await wait(280);
       await go(arm, [{ transform: 'translate(0,1px)' }, { transform: 'translate(12px,-16px) rotate(-8deg)' }, { transform: 'translate(8px,-10px) rotate(4deg)' }], { duration: 420 });
       await go(arm, [{ transform: 'translate(8px,-10px) rotate(4deg)' }, { transform: 'translate(320px,-90px) rotate(-16deg)' }], { duration: 620, easing: fall });
@@ -268,7 +279,7 @@ const SCENES = {
       puff(wrap, santa.offsetLeft + 52, 4);
       santa.classList.add('is-swinging');
       await wait(420);
-      const close = bubble(wrap, say('Ghế này đẹp nè!', 'Great seat!'), santa.offsetLeft + 8, -96, 'right');
+      const close = bubble(wrap, say('Chọn vị trí bạn thích', 'Pick your favorite spot'), santa.offsetLeft + 8, -96, 'right');
       const arm = santa.querySelector('.arm-pat');
       for (let i = 0; i < 2; i++) {
         await go(arm, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-28deg)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0deg)' }], { duration: 460, fill: 'none' });
@@ -312,8 +323,8 @@ const SCENES = {
       sheen(wrap);
       santa.laugh(); santa.wink();
       const hb = box(wrap, santa.head);
-      const close = bubble(wrap, 'Knock knock!', hb.x - 4, hb.y + 6, 'right');
-      await wait(1400);
+      const close = bubble(wrap, say('Đón Giáng sinh cùng nhau nhé', 'Let’s celebrate Christmas together'), hb.x - 4, hb.y + 6, 'right');
+      await wait(1800);
       close();
       await Promise.all([handL, handR].map((h) => go(h, [{ transform: 'translateY(16px)', opacity: 0 }], { duration: 220 })));
       handL.remove();
@@ -408,7 +419,7 @@ const SCENES = {
       await wait(150);
       snowfall(wrap, 2800, Math.max(260, wrap.offsetWidth + 120));
       const hb = box(wrap, bell);
-      const close = bubble(wrap, say('Leng keng!', 'Jingle!'), hb.cx + 24, hb.y - 4, 'left');
+      const close = bubble(wrap, say('Leng keng .... Leng keng....', 'Jingle .... Jingle....'), hb.cx + 24, hb.y - 4, 'left');
       for (let i = 0; i < 4; i++) {
         await go(bell, [{ transform: 'rotate(0deg)' }, { transform: `rotate(${i % 2 ? -26 : 26}deg)` }, { transform: 'rotate(0deg)' }], { duration: 280, easing: 'ease-in-out', fill: 'none' });
         const b = box(wrap, bell);
@@ -445,7 +456,7 @@ export function initSantaCta() {
   document.documentElement.dataset.santaCta = '';
   const players = new Map();
   const timers = new Map();
-  const seen = new IntersectionObserver(entries => {
+  function playVisibleScenes(entries, observer) {
     for (const entry of entries) {
       const wrap = entry.target;
       clearTimeout(timers.get(wrap));
@@ -454,13 +465,15 @@ export function initSantaCta() {
       timers.set(wrap, setTimeout(() => {
         timers.delete(wrap);
         if (document.hidden) return;
-        seen.unobserve(wrap);
+        observer.unobserve(wrap);
         const { name, button } = players.get(wrap);
         players.delete(wrap);
         SCENES[name](wrap, button)();
       }, 300));
     }
-  }, { threshold: .95, rootMargin: '0px 0px -10% 0px' });
+  }
+  const seen = new IntersectionObserver(playVisibleScenes, { threshold: .95, rootMargin: '0px 0px -10% 0px' });
+  const heroSeen = new IntersectionObserver(playVisibleScenes, { threshold: .95 });
   for (const [selector, name] of PLAN) {
     for (const button of document.querySelectorAll(selector)) {
       if (button.parentElement.matches('.santa-cta')) continue;
@@ -468,8 +481,9 @@ export function initSantaCta() {
       wrap.className = `santa-cta santa-cta-${name}`;
       button.before(wrap);
       wrap.append(button);
-      players.set(wrap, { name, button });
-      seen.observe(wrap);
+      const observer = name === 'sleigh' ? heroSeen : seen;
+      players.set(wrap, { name, button, observer });
+      observer.observe(wrap);
       button.addEventListener('click', (e) => {
         const w = wrap.getBoundingClientRect();
         sparks(wrap, (e.clientX || w.left + w.width / 2) - w.left, (e.clientY || w.top + w.height / 2) - w.top, { count: 12, spread: 44 });
@@ -478,9 +492,9 @@ export function initSantaCta() {
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
-    for (const wrap of players.keys()) {
-      seen.unobserve(wrap);
-      seen.observe(wrap);
+    for (const [wrap, { observer }] of players) {
+      observer.unobserve(wrap);
+      observer.observe(wrap);
     }
   });
 }

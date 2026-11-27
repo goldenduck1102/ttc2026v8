@@ -3,7 +3,7 @@
     "src": "/assets/ttc2026-banner-v3-2480.webp",
     "width": 2480,
     "height": 1395,
-    "sizes": "(min-width: 1272px) 1240px, calc(100vw - 32px)",
+    "sizes": "(min-width: 1272px) 992px, (min-width: 701px) calc((100vw - 32px) * .8), calc(100vw - 32px)",
     "variants": [
       {
         "src": "/assets/ttc2026-banner-v3-480.webp",

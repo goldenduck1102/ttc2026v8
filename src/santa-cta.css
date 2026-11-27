@@ -1,0 +1,85 @@
+/* Santa CTA scenes: a different Santa scene on every purchase button. See src/santa-cta.mjs. */
+.santa-cta { position: relative; display: inline-flex; isolation: isolate; max-width: 100%; vertical-align: middle; }
+.santa-cta > .purchase-cta { position: relative; z-index: 1; }
+.santa-cta svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.santa-cta [class^="santa-"], .santa-cta [class*=" santa-"], .santa-gift * { pointer-events: none; }
+.tk-buy > .santa-cta-sit { flex: 0 1 auto; }
+@media (max-width: 700px) { .tk-b .tk-buy > .santa-cta-sit { flex: 1 1 auto; } .tk-b .tk-buy > .santa-cta-sit > .tk-cta { width: 100%; } }
+
+/* Head rig hidden behind the button; only what rises above the button's middle shows. */
+.santa-peek { position: absolute; z-index: 0; bottom: 50%; overflow: hidden; }
+.santa-peek-right { right: 14px; }
+.santa-peek-left { left: 6px; }
+.santa-peek-center { left: 50%; translate: -50% 0; }
+.santa-rig { position: absolute; inset: 0; transform: translateY(110%); }
+.santa-rig > .santa-head-svg { position: absolute; left: 0; bottom: 6px; width: var(--head); height: var(--head); filter: drop-shadow(0 5px 7px rgba(42, 21, 18, .28)); }
+.santa-peek-center .santa-head-svg { left: 5px; }
+.santa-eyes, .santa-eye, .santa-mouth, .santa-pompom, .hat-pompom, .leg-l, .leg-r, .arm-pat, .bell-clapper { transform-box: fill-box; transform-origin: center; }
+
+/* Mittens gripping the top edge, in front of the button. */
+.santa-hand { position: absolute; z-index: 2; top: -16px; width: 26px; height: 32px; opacity: 0; transform-origin: 50% 20%; filter: drop-shadow(0 2px 2px rgba(42, 21, 18, .3)); }
+.santa-hand-l { right: 98px; }
+.santa-hand-r { right: 4px; }
+
+/* Header hat. */
+.santa-hat { position: absolute; z-index: 3; right: -8px; top: -15px; width: 34px; height: 28px; opacity: 0; transform-origin: 40% 100%; filter: drop-shadow(0 3px 3px rgba(42, 21, 18, .3)); }
+.santa-hat.is-on .hat-pompom { transform-origin: 0% 50%; animation: santa-pompom 5s ease-in-out infinite; }
+@keyframes santa-pompom { 0%, 70%, 100% { transform: rotate(0deg); } 76% { transform: rotate(24deg); } 82% { transform: rotate(-14deg); } 88% { transform: rotate(8deg); } }
+
+/* Hero sleigh, inside a viewport-wide clipping stage. */
+html[data-santa-cta], html[data-santa-cta] body { overflow-x: clip; }
+.santa-stage { position: absolute; z-index: 3; overflow: hidden; }
+.santa-sleigh { position: absolute; left: 0; filter: drop-shadow(0 10px 14px rgba(42, 21, 18, .35)); }
+.santa-sleigh .rd-leg-f, .santa-sleigh .rd-leg-b { transform-box: fill-box; transform-origin: 30% 10%; animation: santa-gallop .32s ease-in-out infinite alternate; }
+.santa-sleigh .rd-leg-b { animation-delay: -.16s; }
+.santa-sleigh .sl-wave { transform-box: fill-box; transform-origin: 100% 100%; animation: santa-wave .4s ease-in-out infinite alternate; }
+.santa-sleigh .rd-glow { animation: santa-glow .6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes santa-gallop { from { transform: rotate(-16deg); } to { transform: rotate(18deg); } }
+@keyframes santa-wave { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes santa-glow { from { opacity: .5; transform: scale(.8); } to { opacity: 1; transform: scale(1.3); } }
+.santa-armed-drop > .purchase-cta { opacity: 0; transform: translateY(-130px) rotate(-10deg); }
+
+/* Arrow placement arm. */
+.santa-arm-arrow { position: absolute; z-index: 3; width: 230px; height: 64px; transform-origin: 18px 32px; filter: drop-shadow(0 6px 8px rgba(42, 21, 18, .3)); }
+.santa-arm-arrow .arm-disc { transition: opacity .15s; }
+.santa-armed-arrow .arrow-icon { opacity: 0; transform: scale(.4); }
+
+/* Sitting Santa. */
+.santa-sitter { position: absolute; z-index: 3; width: 96px; height: 120px; opacity: 0; transform-origin: 50% 70%; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); }
+.santa-sitter .leg-l, .santa-sitter .leg-r { transform-origin: 50% 0%; }
+.santa-sitter .arm-pat { transform-origin: 0% 0%; }
+.santa-sitter.is-swinging .leg-l { animation: santa-legs .36s ease-in-out infinite alternate; }
+.santa-sitter.is-swinging .leg-r { animation: santa-legs .36s ease-in-out infinite alternate-reverse; }
+@keyframes santa-legs { from { transform: rotate(-22deg); } to { transform: rotate(26deg); } }
+
+/* Camera and polaroid. */
+.santa-camera { position: absolute; left: 44px; bottom: 22px; width: 74px; height: 54px; transform-origin: 50% 80%; filter: drop-shadow(0 4px 6px rgba(42, 21, 18, .35)); }
+.santa-flash { position: absolute; z-index: 5; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(#fff 0 25%, rgba(255, 248, 220, .85) 45%, rgba(255, 240, 200, 0) 70%); mix-blend-mode: screen; }
+.santa-polaroid { position: absolute; z-index: 4; width: 44px; height: 53px; filter: drop-shadow(0 6px 8px rgba(42, 21, 18, .35)); }
+
+/* Gift wrapping. */
+.santa-gift { position: absolute; z-index: 2; inset: -2px; }
+.gift-half { position: absolute; top: 0; bottom: 0; background: linear-gradient(transparent calc(50% - 6px), #e4c68c calc(50% - 6px) calc(50% + 6px), transparent calc(50% + 6px)), radial-gradient(circle at 30% 30%, #f8e1ac 0 2px, transparent 2.6px) 0 0 / 14px 14px, linear-gradient(160deg, #8a1a24, #5a0f15); box-shadow: inset 0 0 0 1px rgba(228, 198, 140, .5); }
+.gift-half-l { left: 0; right: 50%; border-radius: 999px 0 0 999px; transform-origin: 0 100%; }
+.gift-half-r { left: 50%; right: 0; border-radius: 0 999px 999px 0; transform-origin: 100% 100%; }
+.gift-ribbon { position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; transform: translateX(-50%); background: linear-gradient(90deg, #c79a4b, #f8e1ac 45%, #c79a4b); }
+.gift-bow { position: absolute; left: 50%; top: -26px; width: 56px; height: 35px; transform: translateX(-50%); filter: drop-shadow(0 3px 3px rgba(42, 21, 18, .35)); }
+.santa-wrapped > .purchase-cta { visibility: hidden; }
+.santa-arm-down { position: absolute; z-index: 4; width: 60px; height: 220px; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .3)); }
+
+/* Bell. */
+.santa-bell { position: absolute; left: 86px; width: 48px; height: 69px; transform-origin: 50% 16%; filter: drop-shadow(0 4px 6px rgba(42, 21, 18, .35)) drop-shadow(0 0 8px rgba(255, 214, 128, .5)); }
+
+/* Particles and speech bubbles. */
+.santa-spark, .santa-star { position: absolute; z-index: 4; color: #ffd98a; filter: drop-shadow(0 0 3px rgba(255, 214, 128, .95)); }
+.santa-star { width: 22px; height: 22px; color: #fff1c2; filter: drop-shadow(0 0 6px #ffd27a) drop-shadow(0 0 2px #fff); }
+.santa-ring { position: absolute; z-index: 3; border-radius: 50%; border: 2px solid #ffe39a; box-shadow: 0 0 12px rgba(255, 210, 122, .8), inset 0 0 8px rgba(255, 210, 122, .6); }
+.santa-puff { position: absolute; z-index: 0; border-radius: 50%; background: radial-gradient(#fff, rgba(255, 250, 240, .7) 60%, transparent 72%); }
+.santa-confetti { position: absolute; z-index: 4; width: 7px; height: 11px; border-radius: 2px; }
+.santa-flake { position: absolute; z-index: 4; color: #fff; filter: drop-shadow(0 0 2px rgba(255, 255, 255, .8)); }
+.santa-sheen { position: absolute; z-index: 2; inset: 0; border-radius: 999px; overflow: hidden; }
+.santa-sheen > span { position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; background: linear-gradient(100deg, transparent, rgba(255, 251, 230, .9), transparent); }
+.santa-bubble { position: absolute; z-index: 6; padding: 7px 12px 8px; border-radius: 14px; background: #fffbf3; color: #68171d; font: italic 600 15px/1 var(--font-heading); white-space: nowrap; box-shadow: 0 6px 16px -6px rgba(42, 21, 18, .45), inset 0 0 0 1px rgba(199, 154, 75, .55); opacity: 0; }
+.santa-bubble-left { border-bottom-left-radius: 4px; }
+.santa-bubble-right { border-bottom-right-radius: 4px; }
+.santa-bubble-center { border-radius: 14px; }

@@ -1,5 +1,6 @@
 import { initLanguage } from './src/language.mjs';
 import { TICKET_TIERS } from './src/content.mjs';
+import { initSantaCta } from './src/santa-cta.mjs';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -358,6 +359,7 @@ aboutToggle.hidden = false;
 aboutToggle.addEventListener('click', () => setAboutExpanded(aboutToggle.getAttribute('aria-expanded') === 'false'));
 
 initLanguage();
+initSantaCta();
 
 /* Mobile carousels keep the desktop grids and the existing gallery lightbox. */
 for (const [selector, itemSelector] of [['.acts', '.act'], ['.show-grid', '.show-card'], ['#christmas-gallery .collage', '.snap']]) {

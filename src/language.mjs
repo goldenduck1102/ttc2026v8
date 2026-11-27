@@ -178,12 +178,15 @@ export function initLanguage() {
  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
  while (walker.nextNode()) {
   const node = walker.currentNode;
-  if (!node.parentElement.closest('script, style, .bio-copy p[lang], #language-toggle, [data-tk-cta], #count b, [data-tk-name], [data-tk-price]') && node.textContent.trim()) texts.push([node,node.textContent]);
+  if (!node.parentElement.closest('script, style, noscript, .bio-copy p[lang], #language-toggle, [data-tk-cta], #count b, [data-tk-name], [data-tk-price]') && node.textContent.trim()) texts.push([node,node.textContent]);
  }
- document.querySelectorAll('[aria-label], [title]').forEach(el => {
-  if (el === button || el.matches('.tk-cta')) return;
-  for (const name of ['aria-label','title']) if(el.hasAttribute(name)) attrs.push([el,name,el.getAttribute(name)]);
- });
+ const roots = [document, ...Array.from(document.querySelectorAll('template'), template => template.content)];
+ for (const root of roots) {
+  root.querySelectorAll('[aria-label], [title]').forEach(el => {
+   if (el === button || el.matches('.tk-cta')) return;
+   for (const name of ['aria-label','title']) if(el.hasAttribute(name)) attrs.push([el,name,el.getAttribute(name)]);
+  });
+ }
  function apply(lang) {
   document.documentElement.lang = lang;
   texts.forEach(([node,vi]) => { if(node.isConnected) node.textContent = lang === 'en' ? translate(vi) : vi; });

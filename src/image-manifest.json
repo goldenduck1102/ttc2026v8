@@ -16,6 +16,11 @@
         "bytes": 80872
       },
       {
+        "src": "/assets/ttc2026-banner-v3-1088.webp",
+        "width": 1088,
+        "bytes": 97854
+      },
+      {
         "src": "/assets/ttc2026-banner-v3-1280.webp",
         "width": 1280,
         "bytes": 162448
@@ -24,6 +29,11 @@
         "src": "/assets/ttc2026-banner-v3-1920.webp",
         "width": 1920,
         "bytes": 281484
+      },
+      {
+        "src": "/assets/ttc2026-banner-v3-1984.webp",
+        "width": 1984,
+        "bytes": 221668
       },
       {
         "src": "/assets/ttc2026-banner-v3-2480.webp",
@@ -75,6 +85,11 @@
         "src": "/assets/ttc2026-poster-thanksgiving-v2-864.webp",
         "width": 864,
         "bytes": 106238
+      },
+      {
+        "src": "/assets/ttc2026-poster-thanksgiving-v2-1024.webp",
+        "width": 1024,
+        "bytes": 118236
       },
       {
         "src": "/assets/ttc2026-poster-thanksgiving-v2-1120.webp",
@@ -853,6 +868,47 @@
         "src": "/assets/artists/children-choir-stage-1200.webp",
         "width": 1200,
         "bytes": 70664
+      }
+    ]
+  },
+  "/assets/artists/choir-concert.webp": {
+    "src": "/assets/artists/choir-concert.webp",
+    "width": 1400,
+    "height": 934,
+    "sizes": "(max-width: 700px) calc((100vw - 32px) * 1.125), (max-width: 980px) calc((100vw - 56px) * .5625), (min-width: 1232px) 318px, calc((100vw - 104px) * .28125)",
+    "variants": [
+      {
+        "src": "/assets/artists/choir-concert-480.webp",
+        "width": 480,
+        "bytes": 34462
+      },
+      {
+        "src": "/assets/artists/choir-concert-800.webp",
+        "width": 800,
+        "bytes": 66110
+      },
+      {
+        "src": "/assets/artists/choir-concert.webp",
+        "width": 1400,
+        "bytes": 164176
+      }
+    ]
+  },
+  "/assets/artists/hug09252.webp": {
+    "src": "/assets/artists/hug09252.webp",
+    "width": 960,
+    "height": 641,
+    "sizes": "(max-width: 700px) calc((100vw - 32px) * 1.125), (max-width: 980px) calc((100vw - 56px) * .5625), (min-width: 1232px) 318px, calc((100vw - 104px) * .28125)",
+    "variants": [
+      {
+        "src": "/assets/artists/hug09252-480.webp",
+        "width": 480,
+        "bytes": 23862
+      },
+      {
+        "src": "/assets/artists/hug09252.webp",
+        "width": 960,
+        "bytes": 71206
       }
     ]
   }

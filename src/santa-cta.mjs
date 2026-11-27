@@ -1,6 +1,7 @@
 /* Santa CTA scenes: every purchase button gets its own Santa scene, played once when the button
    comes fully into view. Turned off with ?cta=off or when the visitor prefers reduced motion. */
 import * as ART from './santa-art.mjs';
+import './santa-cta.css';
 
 const ease = 'cubic-bezier(.2,.8,.2,1)';
 const back = 'cubic-bezier(.34,1.56,.64,1)';
@@ -111,7 +112,7 @@ function peekRig(wrap, { side = 'right', size = 88, extra = 0 } = {}) {
   const rig = peek.firstChild;
   const head = rig.querySelector('svg');
   const show = (d = 650) => go(rig, [{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }], { duration: d, easing: back });
-  const hide = (d = 480) => go(rig, [{ transform: 'translateY(0)' }, { transform: 'translateY(110%)' }], { duration: d, easing: 'ease-in' });
+  const hide = () => go(rig, [{ transform: 'translateY(0)' }, { transform: 'translateY(110%)' }], { duration: 480, easing: 'ease-in' }).then(() => peek.remove());
   const wink = () => go(head.querySelector('.santa-eye-wink'), [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.1)', offset: .25 }, { transform: 'scaleY(.1)', offset: .75 }, { transform: 'scaleY(1)' }], { duration: 620, fill: 'none' });
   const laugh = () => go(head.querySelector('.santa-mouth'), [{ transform: 'scaleY(1)' }, { transform: 'scaleY(2.8)' }, { transform: 'scaleY(1)' }, { transform: 'scaleY(2.8)' }, { transform: 'scaleY(1)' }], { duration: 900, fill: 'none' });
   const look = (x, d = 260) => go(head.querySelector('.santa-eyes'), [{ transform: `translateX(${x}px)` }], { duration: d });
@@ -138,9 +139,8 @@ const SCENES = {
     };
   },
 
-  /* Hero: the reindeer sleigh flies past and drops the button, which lands in a puff of snow. */
+  /* Hero: the reindeer sleigh flies past and makes the button bounce in a puff of snow. */
   sleigh(wrap, btn) {
-    wrap.classList.add('santa-armed-drop');
     return async () => {
       const vw = document.documentElement.clientWidth;
       const w = wrap.getBoundingClientRect();
@@ -159,21 +159,18 @@ const SCENES = {
         { transform: `translate(${endX}px, -26px) rotate(-9deg)` },
       ], { duration, easing: 'linear', fill: 'both' });
       const dust = setInterval(() => {
+        if (document.hidden || !btn.hasAttribute('data-motion-visible')) return;
         const b = box(stage, scene);
         trail(stage, b.x + b.w * .94, b.y + b.h * .74);
-        trail(stage, b.x + b.w * .9, b.y + b.h * .8);
-      }, 40);
+      }, 75);
       await wait(duration * Math.min(.9, Math.max(.1, (startX - releaseX) / (startX - endX))));
-      wrap.classList.remove('santa-armed-drop');
       btn.animate([
-        { opacity: 1, transform: 'translateY(-130px) rotate(-10deg)', easing: fall },
-        { transform: 'translateY(0) rotate(3deg) scale(1.04,.9)', offset: .5, easing: 'ease-out' },
-        { transform: 'translateY(-18px) rotate(-1.5deg)', offset: .68, easing: 'ease-in' },
-        { transform: 'translateY(0) scale(1.02,.96)', offset: .82, easing: 'ease-out' },
-        { transform: 'translateY(-4px)', offset: .91, easing: 'ease-in' },
-        { opacity: 1, transform: 'none' },
-      ], { duration: 1200 });
-      await wait(600);
+        { transform: 'none' },
+        { transform: 'translateY(3px) rotate(3deg) scale(1.04,.9)', offset: .16, easing: 'ease-out' },
+        { transform: 'translateY(-14px) rotate(-1.5deg)', offset: .44, easing: 'ease-in' },
+        { transform: 'translateY(0) scale(1.02,.96)', offset: .72, easing: 'ease-out' },
+        { transform: 'none' },
+      ], { duration: 620 });
       puff(wrap, w.width / 2, wrap.offsetHeight);
       sparks(wrap, w.width / 2, wrap.offsetHeight / 2, { count: 12, spread: w.width / 2, size: 12 });
       await flight.finished.catch(() => {});
@@ -287,6 +284,7 @@ const SCENES = {
         { transform: 'translate(90px,-170px) rotate(-12deg)', opacity: 1, offset: .6 },
         { transform: 'translate(210px,-60px) rotate(-28deg)', opacity: 0 },
       ], { duration: 900, easing: 'cubic-bezier(.3,.5,.5,1)' });
+      santa.remove();
     };
   },
 
@@ -318,6 +316,8 @@ const SCENES = {
       await wait(1400);
       close();
       await Promise.all([handL, handR].map((h) => go(h, [{ transform: 'translateY(16px)', opacity: 0 }], { duration: 220 })));
+      handL.remove();
+      handR.remove();
       await santa.hide();
     };
   },
@@ -361,7 +361,6 @@ const SCENES = {
 
   /* Venue: the button arrives gift-wrapped; Santa pulls the bow and the wrapping bursts open. */
   gift(wrap, btn) {
-    wrap.classList.add('santa-wrapped');
     const giftbox = add(wrap, 'santa-gift', `<span class="gift-half gift-half-l"></span><span class="gift-half gift-half-r"></span><span class="gift-ribbon"></span><span class="gift-bow">${ART.BOW}</span>`);
     return async () => {
       const W = wrap.offsetWidth;
@@ -385,7 +384,6 @@ const SCENES = {
       go(l, [{ transform: 'none', opacity: 1 }, { transform: 'translate(-70px,90px) rotate(-28deg)', opacity: 0 }], { duration: 800, easing: fall });
       go(r, [{ transform: 'none', opacity: 1 }, { transform: 'translate(70px,90px) rotate(28deg)', opacity: 0 }], { duration: 800, easing: fall });
       go(giftbox.querySelector('.gift-ribbon'), [{ transform: 'translateX(-50%)', opacity: 1 }, { transform: 'translateX(-50%) translateY(110px) rotate(24deg)', opacity: 0 }], { duration: 800, easing: fall });
-      wrap.classList.remove('santa-wrapped');
       confetti(wrap, W / 2, wrap.offsetHeight / 2);
       sparks(wrap, W / 2, wrap.offsetHeight / 2, { count: 14, spread: W / 2, size: 13 });
       ring(wrap, W / 2, wrap.offsetHeight / 2, 60);
@@ -446,26 +444,43 @@ export function initSantaCta() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.documentElement.dataset.santaCta = '';
   const players = new Map();
+  const timers = new Map();
+  const seen = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const wrap = entry.target;
+      clearTimeout(timers.get(wrap));
+      timers.delete(wrap);
+      if (!entry.isIntersecting || entry.intersectionRatio < .95) continue;
+      timers.set(wrap, setTimeout(() => {
+        timers.delete(wrap);
+        if (document.hidden) return;
+        seen.unobserve(wrap);
+        const { name, button } = players.get(wrap);
+        players.delete(wrap);
+        SCENES[name](wrap, button)();
+      }, 300));
+    }
+  }, { threshold: .95, rootMargin: '0px 0px -10% 0px' });
   for (const [selector, name] of PLAN) {
     for (const button of document.querySelectorAll(selector)) {
-      if (players.has(button)) continue;
+      if (button.parentElement.matches('.santa-cta')) continue;
       const wrap = document.createElement('span');
       wrap.className = `santa-cta santa-cta-${name}`;
       button.before(wrap);
       wrap.append(button);
-      players.set(button, SCENES[name](wrap, button));
+      players.set(wrap, { name, button });
+      seen.observe(wrap);
       button.addEventListener('click', (e) => {
         const w = wrap.getBoundingClientRect();
         sparks(wrap, (e.clientX || w.left + w.width / 2) - w.left, (e.clientY || w.top + w.height / 2) - w.top, { count: 12, spread: 44 });
       });
     }
   }
-  const seen = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      seen.unobserve(entry.target);
-      setTimeout(() => players.get(entry.target)(), 300);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    for (const wrap of players.keys()) {
+      seen.unobserve(wrap);
+      seen.observe(wrap);
     }
-  }, { threshold: .95, rootMargin: '0px 0px -10% 0px' });
-  players.forEach((_, button) => seen.observe(button));
+  });
 }

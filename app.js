@@ -1,10 +1,26 @@
 import { initLanguage } from './src/language.mjs';
 import { TICKET_TIERS } from './src/content.mjs';
-import { initSantaCta } from './src/santa-cta.mjs';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduced = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => motionPreference.matches;
+const heroImage = $('.arch-img');
+const heroReady = heroImage.decode().catch(() => {});
+
+// Let the banner render before initializing decorative motion.
+heroReady.then(() => {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (reduced() || new URLSearchParams(location.search).get('cta') === 'off') return;
+    import('./src/santa-cta.mjs').then(({ initSantaCta }) => initSantaCta())
+      .catch(error => console.warn('Santa CTA animation could not load', error));
+  }));
+});
+
+const motionObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) entry.target.toggleAttribute('data-motion-visible', entry.isIntersecting);
+});
+$$('.hero, .purchase-cta').forEach(element => motionObserver.observe(element));
 
 const borderPreview = new URLSearchParams(location.search).get('vien');
 if (['a', 'b', 'c'].includes(borderPreview)) {
@@ -88,23 +104,32 @@ function sizeSnow() {
   W = r.width; H = r.height; canvas.width = W * d; canvas.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
   flakes = Array.from({ length: Math.round(W / 10) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + .6, s: Math.random() * .6 + .25, w: Math.random() * 6.28 }));
 }
-sizeSnow(); addEventListener('resize', sizeSnow);
+addEventListener('resize', () => { if (snowFrame) sizeSnow(); });
 function updateSnow() {
   const running = heroVisible && !document.hidden && !reduced();
-  if (running && !snowFrame) { lastSnowTime = 0; snowFrame = requestAnimationFrame(snow); }
+  if (running && !snowFrame) { sizeSnow(); lastSnowTime = 0; snowFrame = requestAnimationFrame(snow); }
   if (!running && snowFrame) { cancelAnimationFrame(snowFrame); snowFrame = 0; }
   if (reduced()) ctx.clearRect(0, 0, W, H);
 }
-new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; updateSnow(); }).observe(canvas);
+heroReady.then(() => {
+  new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; updateSnow(); }).observe(canvas);
+});
 document.addEventListener('visibilitychange', updateSnow);
-matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', updateSnow);
+motionPreference.addEventListener('change', updateSnow);
 function snow(time) {
   snowFrame = requestAnimationFrame(snow);
   if (lastSnowTime && time - lastSnowTime < 1000 / 30) return;
   const step = lastSnowTime ? Math.min((time - lastSnowTime) / (1000 / 60), 3) : 1;
   lastSnowTime = time;
   ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(255,251,243,.85)';
-  for (const f of flakes) { f.y += f.s * step; f.w += .01 * step; f.x += Math.sin(f.w) * .3 * step; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
+  ctx.beginPath();
+  for (const f of flakes) {
+    f.y += f.s * step; f.w += .01 * step; f.x += Math.sin(f.w) * .3 * step;
+    if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+    ctx.moveTo(f.x + f.r, f.y);
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+  }
+  ctx.fill();
 }
 
 /* Lightbox: Christmas 2025 gallery cycles through the gallery photos; poster/programme open alone. */
@@ -217,6 +242,16 @@ addEventListener('scroll', () => {
 const ticketSection = document.getElementById('chon-ve');
 const tkDialog = document.getElementById('tk-map-dialog');
 const tkDialogMap = tkDialog.querySelector('.tk-dialog-map');
+const tkMapButton = $('[data-map-open]', ticketSection);
+const tkMapTemplate = $('template', tkMapButton);
+function mountSeatMap() {
+  if (tkMapTemplate.isConnected) tkMapTemplate.replaceWith(tkMapTemplate.content);
+  mapObserver.disconnect();
+}
+const mapObserver = new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) mountSeatMap();
+}, { rootMargin: '240px' });
+mapObserver.observe(tkMapButton);
 let tkOpener = null;
 $$('.tk-opt').forEach(option => {
   const form = $('form', option);
@@ -280,9 +315,13 @@ tkDialog.addEventListener('close', () => tkOpener?.focus({ preventScroll: true }
 
 /* SVG viewBox zoom keeps the numbered original crisp, including pinch and drag. */
 let zoomSvg;
+document.addEventListener('languagechange', () => {
+  if (zoomSvg) zoomSvg.setAttribute('aria-label', $('.seat-map-original', tkMapButton).getAttribute('aria-label'));
+});
 function getZoomSvg() {
   if (!zoomSvg) {
-    zoomSvg = $('.tk-map-button .seat-map-original').cloneNode(true);
+    mountSeatMap();
+    zoomSvg = $('.seat-map-original', tkMapButton).cloneNode(true);
     tkDialogMap.append(zoomSvg);
   }
   return zoomSvg;
@@ -359,7 +398,6 @@ aboutToggle.hidden = false;
 aboutToggle.addEventListener('click', () => setAboutExpanded(aboutToggle.getAttribute('aria-expanded') === 'false'));
 
 initLanguage();
-initSantaCta();
 
 /* Mobile carousels keep the desktop grids and the existing gallery lightbox. */
 for (const [selector, itemSelector] of [['.acts', '.act'], ['.show-grid', '.show-card'], ['#christmas-gallery .collage', '.snap']]) {

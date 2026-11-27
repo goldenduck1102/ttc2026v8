@@ -86,7 +86,8 @@ button:disabled { opacity: .4; cursor: default; }
 .arch-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .arch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 6px var(--gold-soft), inset 0 -120px 120px -70px rgba(60, 10, 12, .5); pointer-events: none; }
 #snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-.star { position: absolute; z-index: 3; color: var(--gold); animation: bob 6s ease-in-out infinite; }
+.star { position: absolute; z-index: 3; color: var(--gold); animation: bob 6s ease-in-out infinite paused; }
+.hero[data-motion-visible] .star { animation-play-state: running; }
 .star svg { width: 100%; height: 100%; }
 .star-red { color: var(--red); }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-14px) rotate(12deg); } }
@@ -418,6 +419,12 @@ dialog.lb img { max-height: 80vh; width: auto; max-width: 100%; margin-inline: a
 /* Seat map (shared) — redrawn for a light card */
 .tk-map { min-width: 0; }
 .tk-map-button { position: relative; display: block; width: 100%; padding: 0; border-radius: 14px; cursor: zoom-in; text-align: initial; }
+.tk-map-button:has(> template):not(:has(.seat-map-original))::before {
+  content: "";
+  display: block;
+  width: 100%;
+  aspect-ratio: 1430 / 1050;
+}
 .tk-map-graphic svg { display: block; width: 100%; height: auto; }
 .tk-map-graphic .stage-shape { fill: var(--red); }
 .tk-map-graphic .stage-label { fill: var(--snow); font: 700 46px var(--font-heading); }
@@ -567,6 +574,7 @@ dialog.lb img { max-height: 80vh; width: auto; max-width: 100%; margin-inline: a
   .tk-b .tk-mapcard { grid-area: map; width: 100%; padding: 16px 16px 12px; }
   .tk-b .tk-map-button { padding-bottom: 0; }
   .tk-b .tk-map-graphic svg { max-height: 430px; margin-inline: auto; width: auto; max-width: 100%; }
+  .tk-b .tk-map-button:has(> template)::before { max-height: 430px; }
   .tk-b .tk-legend { margin-top: 10px; }
   .tk-b .tk-cards { grid-area: cards; grid-template-columns: 1fr; gap: 10px; }
   .tk-b .tcard { min-height: 68px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; padding: 14px 18px; }
@@ -1082,7 +1090,7 @@ body { padding-top: var(--nut-panel-height, 32px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .purchase-cta .arrow-icon path {
+  .purchase-cta[data-motion-visible] .arrow-icon path {
     animation: purchase-arrow-nudge 2.4s ease-in-out infinite;
   }
 }
@@ -1113,7 +1121,7 @@ body { padding-top: var(--nut-panel-height, 32px); }
 }
 .pill.purchase-cta:not(.tk-cta).cta-on-dark::before { background: conic-gradient(from var(--booking-light-angle), #8a5a2e 0 62%, #f0c172 78%, #fffbe8 92%, #fff6c8 96%, #8a5a2e); }
 @media (prefers-reduced-motion: no-preference) {
-  .pill.purchase-cta:not(.tk-cta)::before { animation: booking-orbit 3.4s linear infinite; }
+  .pill.purchase-cta[data-motion-visible]:not(.tk-cta)::before { animation: booking-orbit 3.4s linear infinite; }
   .pill.purchase-cta:not(.tk-cta):hover::before { animation-duration: 1.4s; }
 }
 @keyframes booking-orbit { to { --booking-light-angle: 360deg; } }

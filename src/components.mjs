@@ -111,7 +111,7 @@ function TicketHead(option) {
 }
 
 function TicketMap() {
-  return `<figure class="tk-map"><button type="button" class="tk-map-button tk-map-graphic" data-active="" data-map-open aria-label="Phóng to sơ đồ khán phòng">${seatingMap}<span class="tk-zoom"><span class="tk-zoom-plus" aria-hidden="true"></span></span></button></figure>`;
+  return `<figure class="tk-map"><button type="button" class="tk-map-button tk-map-graphic" data-active="" data-map-open aria-label="Phóng to sơ đồ khán phòng"><template>${seatingMap}</template><noscript>${seatingMap}</noscript><span class="tk-zoom"><span class="tk-zoom-plus" aria-hidden="true"></span></span></button></figure>`;
 }
 
 function TicketSummary(option) {

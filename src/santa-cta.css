@@ -17,13 +17,16 @@
 .santa-eyes, .santa-eye, .santa-mouth, .santa-pompom, .hat-pompom, .leg-l, .leg-r, .arm-pat, .bell-clapper { transform-box: fill-box; transform-origin: center; }
 
 /* Mittens gripping the top edge, in front of the button. */
-.santa-hand { position: absolute; z-index: 2; top: -16px; width: 26px; height: 32px; opacity: 0; transform-origin: 50% 20%; filter: drop-shadow(0 2px 2px rgba(42, 21, 18, .3)); }
-.santa-hand-l { right: 98px; }
-.santa-hand-r { right: 4px; }
+.santa-hand { position: absolute; z-index: 2; top: -9px; width: 21px; height: 16px; opacity: 0; transform-origin: 50% 20%; filter: drop-shadow(0 2px 2px rgba(42, 21, 18, .3)); }
+.santa-hand-l { right: 76px; }
+.santa-hand-r { right: 18px; }
+.santa-hand-r svg { transform: scaleX(-1); }
 
 /* Header hat. */
 .santa-hat { position: absolute; z-index: 3; right: -8px; top: -15px; width: 34px; height: 28px; opacity: 0; transform-origin: 40% 100%; filter: drop-shadow(0 3px 3px rgba(42, 21, 18, .3)); }
 .purchase-cta[data-motion-visible] ~ .santa-hat.is-on .hat-pompom { transform-origin: 0% 50%; animation: santa-pompom 5s ease-in-out infinite; }
+.hdr-cta .purchase-cta[data-motion-visible] ~ .santa-hat.is-on > svg { transform-origin: 45% 90%; animation: santa-hat-tilt 8s ease-in-out infinite; }
+@keyframes santa-hat-tilt { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-5deg); } 95% { transform: rotate(3deg); } }
 @keyframes santa-pompom { 0%, 70%, 100% { transform: rotate(0deg); } 76% { transform: rotate(24deg); } 82% { transform: rotate(-14deg); } 88% { transform: rotate(8deg); } }
 
 /* Hero sleigh, inside a viewport-wide clipping stage. */
@@ -33,11 +36,41 @@ html[data-santa-cta], html[data-santa-cta] body { overflow-x: clip; }
 .santa-sleigh { position: absolute; left: 0; filter: drop-shadow(0 10px 14px rgba(42, 21, 18, .35)); }
 .santa-sleigh .rd-leg-f, .santa-sleigh .rd-leg-b { transform-box: fill-box; transform-origin: 30% 10%; animation: santa-gallop .32s ease-in-out infinite alternate; }
 .santa-sleigh .rd-leg-b { animation-delay: -.16s; }
-.santa-sleigh .sl-wave { transform-box: fill-box; transform-origin: 100% 100%; animation: santa-wave .4s ease-in-out infinite alternate; }
+.santa-sleigh .sl-wave { transform-box: view-box; transform-origin: 278px 53px; animation: santa-wave .4s ease-in-out infinite alternate; }
 .santa-sleigh .rd-glow { animation: santa-glow .6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 @keyframes santa-gallop { from { transform: rotate(-16deg); } to { transform: rotate(18deg); } }
 @keyframes santa-wave { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
 @keyframes santa-glow { from { opacity: .5; transform: scale(.8); } to { opacity: 1; transform: scale(1.3); } }
+
+.santa-sleigh.is-flipped>svg { transform:scaleX(-1) }
+.santa-sleigh.is-landed { z-index:3; filter:drop-shadow(0 0 6px #fff1cc8c) drop-shadow(0 6px 8px #2a151259) }
+.santa-sleigh.is-landed * { animation-play-state:paused }
+.purchase-cta[data-motion-visible]~.santa-sleigh.is-landed * { animation-play-state:running }
+.santa-sleigh.is-landed .rd { animation:2.8s ease-in-out infinite santa-hover }
+.santa-sleigh.is-landed .rd-leg-f,.santa-sleigh.is-landed .rd-leg-b { animation:1.4s ease-in-out infinite alternate santa-paddle }
+.santa-sleigh.is-landed .rd-leg-b { animation-delay:-.7s }
+.santa-sleigh.is-landed .sl-wave { animation:7s ease-in-out infinite santa-hello }
+.santa-sleigh.is-landed.is-greeting .sl-wave { animation:.4s ease-in-out infinite alternate santa-wave-big }
+.santa-sleigh.is-landed .santa-eye { animation:4.6s infinite santa-blink }
+@keyframes santa-hover { 0%,to { transform:translateY(0) }
+50% { transform:translateY(-3px) }
+ }
+@keyframes santa-paddle { 0% { transform:rotate(-5deg) }
+to { transform:rotate(7deg) }
+ }
+@keyframes santa-wave-big { 0% { transform:rotate(-30deg) }
+to { transform:rotate(24deg) }
+ }
+@keyframes santa-hello { 0%,60%,to { transform:rotate(0) }
+66%,78%,90% { transform:rotate(-30deg) }
+72%,84% { transform:rotate(24deg) }
+96% { transform:rotate(0) }
+ }
+@keyframes santa-blink { 0%,93%,to { transform:scaleY(1) }
+96% { transform:scaleY(.1) }
+ }
+
+.purchase-cta:not([data-motion-visible]) ~ .santa-sleigh.is-landed * { animation-play-state: paused; }
 
 /* Arrow placement arm. */
 .santa-arm-arrow { position: absolute; z-index: 3; width: 230px; height: 64px; transform-origin: 18px 32px; filter: drop-shadow(0 6px 8px rgba(42, 21, 18, .3)); }

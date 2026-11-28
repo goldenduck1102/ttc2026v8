@@ -20,6 +20,16 @@
   <a href="https://www.orchestars.vn/events/nutcracker26/6af543e51a7f2a57180cb410/select-ticket"><strong>Upcoming Show</strong> · <span>Ballet Kẹp Hạt Dẻ tại Nhà hát Hòa Bình</span> <b>22.12.2026 · <span id="nut-offer" hidden>Nhập mã WORLDCLASS giảm 15% đến hết 30/11! · </span><span>Đặt vé ngay!</span> →</b></a>
   <button type="button" aria-label="Đóng thông báo">×</button>
 </aside>
+<script>
+  // Reserve the visible announcement height before the rest of the page paints.
+  (() => {
+    const panel = document.querySelector('.nut-panel');
+    const offer = document.getElementById('nut-offer');
+    const now = Date.now();
+    if (offer) offer.hidden = now < Date.parse('2026-11-25T00:00:00+07:00') || now >= Date.parse('2026-12-01T00:00:00+07:00');
+    document.documentElement.style.setProperty('--nut-panel-height', panel.offsetHeight + 'px');
+  })();
+</script>
 <header class="hdr">
   <a class="hdr-logo" href="https://www.orchestars.vn/" aria-label="Trang chủ OrcheStars"><img src="/assets/logo-dark.svg" alt="OrcheStars" width="235" height="32"></a>
   <nav class="hdr-nav" id="main-nav" aria-label="Điều hướng sự kiện"><a href="#su-kien">Sự kiện</a><a href="#chon-ve">Hạng vé</a><a href="#khoanh-khac">Kí ức</a><a href="#dia-diem">Địa điểm</a><a href="#hoi-dap">Hỏi đáp</a><a href="#nutcracker-rec"><span class="nav-wide-label">Upcoming Show</span><span class="nav-phone-label">Sắp diễn</span></a></nav>

@@ -144,49 +144,98 @@ const SCENES = {
     };
   },
 
-  /* Hero: the reindeer sleigh drops the button, which lands in a puff of snow. */
+  /* Hero: fly in from the left, release the button, and settle beside it. */
   sleigh(wrap, btn) {
-    return async () => {
+    function landing() {
       const vw = document.documentElement.clientWidth;
-      const w = wrap.getBoundingClientRect();
-      const sw = Math.min(380, vw * .82);
-      const sh = sw * 140 / 380;
-      /* A viewport-wide clipping stage so the sleigh never widens the page while off-screen. */
-      const stage = add(wrap, 'santa-stage', '', { left: `${-w.left}px`, width: `${vw}px`, top: `${-sh - 110}px`, height: `${sh + 110 + w.height}px` });
-      const scene = add(stage, 'santa-sleigh', ART.SLEIGH, { width: `${sw}px`, height: `${sh}px`, top: '30px' });
-      const startX = vw + 30;
-      const endX = -sw - 30;
-      const releaseX = w.left + w.width / 2 - sw * .76;
-      const duration = Math.max(2200, Math.min(3200, (startX - endX) * 1.7));
+      const rect = wrap.getBoundingClientRect();
+      const schedule = wrap.parentElement.querySelector('.hero-sched')?.getBoundingClientRect();
+      const room = vw - rect.right;
+      const beside = room >= 250;
+      const width = beside ? Math.min(320, room - 6) : Math.max(150, Math.min(240, vw - 8 - rect.left - rect.width / 2));
+      const height = width * 140 / 380;
+      const left = beside ? rect.width - 6 : Math.min(rect.width / 2, vw - 8 - width - rect.left);
+      const ground = beside ? (schedule?.top > rect.bottom ? schedule.top - rect.top + 1 : rect.height + 2) : 5;
+      return { vw, rect, width, height, left, top: ground - height * .8 };
+    }
+    return async () => {
+      const { vw, rect, width, height, left, top } = landing();
+      const lift = height + 240;
+      const stage = add(wrap, 'santa-stage', '', { left: `${-rect.left}px`, width: `${vw}px`, top: `${-lift}px`, height: `${lift + rect.height + 12}px` });
+      const scene = add(stage, 'santa-sleigh is-flipped', ART.SLEIGH, { width: `${width}px`, height: `${height}px`, top: '0px' });
+      const endX = rect.left + left;
+      const endY = lift + top;
+      const startX = -width - 40;
+      const distance = endX - startX;
+      const controlX1 = startX + distance * .45;
+      const controlX2 = endX - Math.min(170, distance * .4);
+      const frames = [];
+      for (let step = 0; step <= 28; step++) {
+        const t = step / 28;
+        const u = 1 - t;
+        const x = u**3 * startX + 3*u*u*t * controlX1 + 3*u*t*t * controlX2 + t**3 * endX;
+        const y = endY - u**3 * 130 - 3*u*u*t * 215;
+        const dx = 3*u*u * (controlX1 - startX) + 6*u*t * (controlX2 - controlX1) + 3*t*t * (endX - controlX2);
+        const dy = -3*u*u * 85 + 6*u*t * 215;
+        const tilt = Math.max(-12, Math.min(12, Math.atan2(dy, dx) * 180 / Math.PI * .7));
+        frames.push({ transform: `translate(${x}px, ${y}px) rotate(${tilt}deg)`, offset: t });
+      }
       wrap.classList.add('santa-armed-drop');
-      const flight = scene.animate([
-        { transform: `translate(${startX}px, 26px) rotate(-7deg)` },
-        { transform: `translate(${(startX + endX) / 2}px, -6px) rotate(1deg)`, offset: .5 },
-        { transform: `translate(${endX}px, -26px) rotate(-9deg)` },
-      ], { duration, easing: 'linear', fill: 'both' });
+      const flight = scene.animate(frames, {
+        duration: Math.max(2400, Math.min(3400, distance * 2.4)),
+        easing: 'cubic-bezier(.3,.25,.35,1)', fill: 'both',
+      });
       const dust = setInterval(() => {
         if (document.hidden || !btn.hasAttribute('data-motion-visible')) return;
         const b = box(stage, scene);
-        trail(stage, b.x + b.w * .94, b.y + b.h * .74);
+        trail(stage, b.x + b.w * .06, b.y + b.h * .74);
       }, 75);
-      await wait(duration * Math.min(.9, Math.max(.1, (startX - releaseX) / (startX - endX))));
+      const releaseX = rect.left + rect.width / 2 - width / 2;
+      await new Promise(resolve => {
+        function checkRelease() {
+          if (flight.playState === 'finished' || box(stage, scene).x >= releaseX) resolve();
+          else requestAnimationFrame(checkRelease);
+        }
+        checkRelease();
+      });
       wrap.classList.remove('santa-armed-drop');
       if (!btn.matches(':focus')) {
         btn.animate([
-          { transform: 'translateY(-130px) rotate(-10deg)', easing: fall },
-          { transform: 'translateY(0) rotate(3deg) scale(1.04,.9)', offset: .5, easing: 'ease-out' },
-          { transform: 'translateY(-18px) rotate(-1.5deg)', offset: .68, easing: 'ease-in' },
+          { transform: 'translateY(-110px) rotate(8deg)', easing: fall },
+          { transform: 'translateY(0) rotate(-3deg) scale(1.04,.9)', offset: .5, easing: 'ease-out' },
+          { transform: 'translateY(-18px) rotate(1.5deg)', offset: .68, easing: 'ease-in' },
           { transform: 'translateY(0) scale(1.02,.96)', offset: .82, easing: 'ease-out' },
           { transform: 'translateY(-4px)', offset: .91, easing: 'ease-in' },
           { transform: 'none' },
         ], { duration: 1200 });
       }
-      await wait(600);
-      puff(wrap, w.width / 2, wrap.offsetHeight);
-      sparks(wrap, w.width / 2, wrap.offsetHeight / 2, { count: 12, spread: w.width / 2, size: 12 });
-      await flight.finished.catch(() => {});
+      wait(600).then(() => sparks(wrap, rect.width / 2, rect.height / 2, { count: 10, spread: rect.width / 2, size: 11 }));
+      await flight.finished;
       clearInterval(dust);
+      function placeSleigh() {
+        const { width, height, left, top } = landing();
+        Object.assign(scene.style, { width: `${width}px`, height: `${height}px`, left: `${left}px`, top: `${top}px` });
+      }
+      wrap.append(scene);
+      flight.cancel();
+      placeSleigh();
       stage.remove();
+      scene.classList.add('is-landed', 'is-greeting');
+      squish(scene, 4);
+      squish(btn, 2);
+      puff(wrap, left + width * .4, top + height * .8);
+      sparks(wrap, left + width * .35, top + height * .5, { count: 10, spread: 60, size: 11 });
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(placeSleigh, 150);
+      });
+      go(scene.querySelector('.santa-mouth'), [
+        { transform: 'scaleY(1)' }, { transform: 'scaleY(2.6)' }, { transform: 'scaleY(1)' },
+        { transform: 'scaleY(2.6)' }, { transform: 'scaleY(1)' },
+      ], { duration: 900, delay: 300, fill: 'none' });
+      await wait(3000);
+      scene.classList.remove('is-greeting');
     };
   },
 
@@ -279,7 +328,7 @@ const SCENES = {
       puff(wrap, santa.offsetLeft + 52, 4);
       santa.classList.add('is-swinging');
       await wait(420);
-      const close = bubble(wrap, say('Chọn vị trí bạn thích', 'Pick your favorite spot'), santa.offsetLeft + 8, -96, 'right');
+      const close = bubble(wrap, say('Hãy chọn bất cứ vị trí nào bạn thích nhé!', 'Pick any seat you like!'), santa.offsetLeft + 8, -96, 'right');
       const arm = santa.querySelector('.arm-pat');
       for (let i = 0; i < 2; i++) {
         await go(arm, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-28deg)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0deg)' }], { duration: 460, fill: 'none' });
@@ -310,9 +359,9 @@ const SCENES = {
       await santa.look(-4); await wait(300);
       await santa.look(4); await wait(300);
       await santa.look(0, 180);
-      for (let i = 0; i < 3; i++) {
-        await go(handR, [{ transform: 'translateY(0) rotate(0deg)', opacity: 1 }, { transform: 'translateY(-16px) rotate(-20deg)', opacity: 1 }], { duration: 170 });
-        await go(handR, [{ transform: 'translateY(-16px) rotate(-20deg)', opacity: 1 }, { transform: 'translateY(3px) rotate(4deg)', opacity: 1 }], { duration: 100, easing: 'ease-in' });
+      for (let i = 0; i < 2; i++) {
+        await go(handR, [{ transform: 'translateY(0) rotate(0deg)', opacity: 1 }, { transform: 'translateY(-4px) rotate(-7deg)', opacity: 1 }], { duration: 170 });
+        await go(handR, [{ transform: 'translateY(-4px) rotate(-7deg)', opacity: 1 }, { transform: 'translateY(1px) rotate(2deg)', opacity: 1 }], { duration: 100, easing: 'ease-in' });
         squish(btn, 3);
         const b = box(wrap, handR);
         sparks(wrap, b.cx, b.y + b.h - 4, { count: 6, size: 10, spread: 26 });
@@ -323,7 +372,7 @@ const SCENES = {
       sheen(wrap);
       santa.laugh(); santa.wink();
       const hb = box(wrap, santa.head);
-      const close = bubble(wrap, say('Đón Giáng sinh cùng nhau nhé', 'Let’s celebrate Christmas together'), hb.x - 4, hb.y + 6, 'right');
+      const close = bubble(wrap, say('Chúng ta đón Giáng sinh cùng nhau nhé!', 'Let’s celebrate Christmas together'), hb.x - 4, hb.y + 6, 'right');
       await wait(1800);
       close();
       await Promise.all([handL, handR].map((h) => go(h, [{ transform: 'translateY(16px)', opacity: 0 }], { duration: 220 })));
@@ -344,7 +393,7 @@ const SCENES = {
       await santa.show(700);
       await go(cam, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0deg)' }], { duration: 700, fill: 'none' });
       const cb = box(wrap, cam);
-      const close = bubble(wrap, say('Cười lên nào!', 'Say cheese!'), cb.cx, cb.y - 8);
+      const close = bubble(wrap, say('Cười lên nào....', 'Say cheese!'), cb.cx, cb.y - 8);
       await wait(900);
       close();
       const fx = cb.x + cb.w * 72 / 96;
@@ -362,10 +411,12 @@ const SCENES = {
         { transform: 'translate(calc(-50% + 120px),20px) rotate(-6deg)', opacity: 1, offset: .82 },
         { transform: 'translate(calc(-50% + 150px),60px) rotate(18deg)', opacity: 0 },
       ], { duration: 2200, easing: 'ease-in-out' }).then(() => pol.remove());
+      const closeReveal = bubble(wrap, say('Tada!', 'Ta-da!'), cb.cx, cb.y - 8);
       await wait(500);
       await go(cam, [{ transform: 'translateY(0)' }, { transform: 'translateY(60px)' }], { duration: 420 });
       santa.wink(); santa.laugh();
       await wait(1100);
+      await closeReveal();
       await santa.hide();
     };
   },
@@ -419,7 +470,7 @@ const SCENES = {
       await wait(150);
       snowfall(wrap, 2800, Math.max(260, wrap.offsetWidth + 120));
       const hb = box(wrap, bell);
-      const close = bubble(wrap, say('Leng keng .... Leng keng....', 'Jingle .... Jingle....'), hb.cx + 24, hb.y - 4, 'left');
+      const close = bubble(wrap, say('Leng keng... Leng keng....', 'Jingle .... Jingle....'), hb.cx + 24, hb.y - 4, 'left');
       for (let i = 0; i < 4; i++) {
         await go(bell, [{ transform: 'rotate(0deg)' }, { transform: `rotate(${i % 2 ? -26 : 26}deg)` }, { transform: 'rotate(0deg)' }], { duration: 280, easing: 'ease-in-out', fill: 'none' });
         const b = box(wrap, bell);
@@ -427,10 +478,12 @@ const SCENES = {
         sparks(wrap, b.cx, b.y + b.h * .8, { count: 5, spread: 24, size: 9 });
         btn.animate([{ scale: 1 }, { scale: 1.045 }, { scale: 1 }], { duration: 280, easing: back });
       }
+      await close();
+      const closeBooking = bubble(wrap, say('Đặt ngay chờ chi', 'Book now!'), hb.cx + 24, hb.y - 4, 'left');
       sheen(wrap);
       santa.wink(); santa.laugh();
-      await wait(1200);
-      close();
+      await wait(1500);
+      await closeBooking();
       await santa.hide();
     };
   },

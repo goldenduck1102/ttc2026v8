@@ -28,12 +28,10 @@ export const HEAD_PARTS = `
 
 export const HEAD = `<svg class="santa-head-svg" viewBox="0 0 120 120" aria-hidden="true">${HEAD_PARTS}</svg>`;
 
-/* Mitten gripping an edge from above: fur cuff on top, fingers curling down. 36×44 */
-export const MITTEN = `<svg viewBox="0 0 36 44" aria-hidden="true">
-  <path d="M5 16c0-3 2-5 5-5h16c3 0 5 2 5 5v14c0 5-3 8-6 7-1 4-5 5-7 2-2 3-6 3-7-1-4 1-6-2-6-6Z" fill="${RED}" stroke="${RED_DD}" stroke-width="1.6"/>
-  <path d="M12 30v6m6.5-6v7.5M25 30v6" stroke="${RED_DD}" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
-  <path d="M9 18c1-2 3-3 5-3" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35" fill="none"/>
-  <rect x="2" y="2" width="32" height="12" rx="6" fill="${FUR}" stroke="${FUR_S}" stroke-width="1"/>
+/* A small mitten folded over the edge of the button. */
+export const MITTEN = `<svg viewBox="0 0 32 24" aria-hidden="true">
+  <path d="M5 11Q4 4 11 4h9q6 0 7 6l2 4q1 4-2 5-3 1-5-3v1q0 5-7 5H12q-7 0-7-6Z" fill="${RED}" stroke="${RED_DD}" stroke-width="1.4" stroke-linejoin="round"/>
+  <rect x="6" y="2" width="19" height="6" rx="3" fill="${FUR}" stroke="${FUR_S}"/>
 </svg>`;
 
 /* Arm reaching in from the right, holding a gold arrow disc at its left end. 230×64, disc centre (18,32). */
@@ -94,10 +92,19 @@ export const SLEIGH = `<svg viewBox="0 0 380 140" aria-hidden="true" overflow="v
   </g>
   <path d="M332 48c8-14 30-12 30 6 0 10-8 16-20 16h-14Z" fill="#4a1018"/>
   <rect x="330" y="30" width="16" height="16" rx="2" fill="${GOLD}" transform="rotate(-10 338 38)"/><rect x="346" y="34" width="14" height="14" rx="2" fill="#2f6b4a" transform="rotate(12 353 41)"/>
+  <g class="sl-wave">
+    <path d="M281 50Q272 47 270 34l-9 2q3 17 16 22Z" fill="${RED}"/>
+    <path d="M260 32q-2-5 0-8 2-3 5 0 3-4 6-1 3 4 0 10l-2 4-7-1Z" fill="${RED}"/>
+    <rect x="260" y="33" width="12" height="4" rx="2" transform="rotate(-7 266 35)" fill="${FUR}"/>
+  </g>
+  <g>
+    <path d="M305 47q6 6 16 3l3 8q-13 6-21-3Z" fill="${RED}"/>
+    <path d="M321 49q3-5 6-3l1 2q7-1 7 4 0 6-12 7l-3-2Z" fill="${RED}"/>
+    <rect x="319" y="48" width="4" height="12" rx="2" transform="rotate(-14 321 54)" fill="${FUR}"/>
+  </g>
   <ellipse cx="292" cy="58" rx="28" ry="24" fill="${RED}"/>
-  <g class="sl-wave"><path d="M276 54c-10-8-14-18-12-28" stroke="${RED}" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="264" cy="24" r="7" fill="${RED}" stroke="${RED_DD}" stroke-width="1.4"/><path d="M259 31h11" stroke="${FUR}" stroke-width="4" stroke-linecap="round"/></g>
   <g transform="translate(258 -10) scale(.58)">${HEAD_PARTS}</g>
-  <path d="M220 62h104c20 0 30-16 28-32-1-8-10-9-12-2-1 12-6 18-16 20v42H232c-14 0-22-12-12-28Z" fill="${RED}" stroke="${RED_DD}" stroke-width="1.5"/>
+  <path d="M220 62h104q15 0 22-9 4-5 8-2 4 3 0 9-8 13-30 14v16H232c-14 0-22-12-12-28Z" fill="${RED}" stroke="${RED_DD}" stroke-width="1.5"/>
   <path d="M232 70c20 6 50 6 84 0" stroke="${GOLD}" stroke-width="2.5" fill="none"/>
   <path d="M244 82c6-6 14-6 18 0s12 6 18 0 14-6 18 0" stroke="${GOLD_L}" stroke-width="2" fill="none" opacity=".9"/>
   <path d="M236 92v14M318 92v14" stroke="${GOLD_D}" stroke-width="4"/>
